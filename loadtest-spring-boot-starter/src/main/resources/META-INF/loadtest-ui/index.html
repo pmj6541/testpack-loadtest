@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="theme-color" content="#0f1419" />
+	<link rel="icon" type="image/png" href="./testpack-logo.png?v=2" />
+	<link rel="shortcut icon" href="./testpack-logo.png?v=2" />
+	<link rel="apple-touch-icon" href="./testpack-logo.png?v=2" />
+	<title>TestPack · 부하 테스트</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+	<style>
+		:root {
+			--bg: #0f1419;
+			--bg-elevated: #1a2332;
+			--bg-input: #131c28;
+			--border: rgba(148, 163, 184, 0.18);
+			--text: #e8eef7;
+			--text-muted: #94a3b8;
+			--accent: #6366f1;
+			--accent-hover: #818cf8;
+			--accent-dim: rgba(99, 102, 241, 0.15);
+			--radius: 14px;
+			--radius-sm: 10px;
+			--shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+			font-family: "IBM Plex Sans KR", system-ui, sans-serif;
+		}
+
+		@media (prefers-color-scheme: light) {
+			:root {
+				--bg: #f1f5f9;
+				--bg-elevated: #ffffff;
+				--bg-input: #f8fafc;
+				--border: rgba(15, 23, 42, 0.1);
+				--text: #0f172a;
+				--text-muted: #64748b;
+				--shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+			}
+		}
+
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			min-height: 100vh;
+			background: var(--bg);
+			color: var(--text);
+			line-height: 1.55;
+			font-size: 15px;
+		}
+
+		.app {
+			max-width: 920px;
+			margin: 0 auto;
+			padding: 2rem 1.25rem 3rem;
+		}
+
+		.hero {
+			margin-bottom: 1.75rem;
+		}
+		.hero-brand {
+			display: flex;
+			align-items: flex-start;
+			gap: 1rem;
+			margin-bottom: 0.35rem;
+		}
+		.hero-brand .brand-logo {
+			width: 52px;
+			height: auto;
+			flex-shrink: 0;
+			border-radius: 12px;
+			border: 1px solid var(--border);
+			background: var(--bg-elevated);
+			box-shadow: var(--shadow);
+		}
+		.hero-brand-text { min-width: 0; flex: 1; }
+		.hero h1 {
+			font-size: 1.65rem;
+			font-weight: 700;
+			letter-spacing: -0.02em;
+			margin: 0 0 0.35rem;
+			background: linear-gradient(120deg, var(--text) 0%, var(--accent) 100%);
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+		}
+		@media (prefers-color-scheme: light) {
+			.hero h1 {
+				background: linear-gradient(120deg, #0f172a 0%, #4f46e5 100%);
+				-webkit-background-clip: text;
+				background-clip: text;
+				color: transparent;
+			}
+		}
+		.hero .badge {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: var(--accent);
+			background: var(--accent-dim);
+			padding: 0.2rem 0.55rem;
+			border-radius: 6px;
+			margin-bottom: 0.5rem;
+		}
+		.hero .base-path {
+			font-family: "JetBrains Mono", ui-monospace, monospace;
+			font-size: 0.8rem;
+			color: var(--text-muted);
+			word-break: break-all;
+		}
+
+		.card {
+			background: var(--bg-elevated);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			box-shadow: var(--shadow);
+			padding: 1.35rem 1.5rem;
+			margin-bottom: 1.25rem;
+		}
+		.section-title {
+			font-size: 0.95rem;
+			font-weight: 600;
+			margin: 0 0 1rem;
+			padding-bottom: 0.65rem;
+			border-bottom: 1px solid var(--border);
+			color: var(--text);
+		}
+
+		.form-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+		@media (min-width: 560px) {
+			.form-grid.cols-2 {
+				grid-template-columns: 1fr 1fr;
+			}
+		}
+
+		label.field {
+			display: block;
+			font-size: 0.8rem;
+			font-weight: 600;
+			color: var(--text-muted);
+			margin-bottom: 0.35rem;
+		}
+		select, input[type="number"] {
+			width: 100%;
+			padding: 0.55rem 0.75rem;
+			font-size: 0.95rem;
+			font-family: inherit;
+			color: var(--text);
+			background: var(--bg-input);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			transition: border-color 0.15s, box-shadow 0.15s;
+		}
+		select:focus, input:focus {
+			outline: none;
+			border-color: var(--accent);
+			box-shadow: 0 0 0 3px var(--accent-dim);
+		}
+		select#scenario {
+			min-height: 9rem;
+			font-size: 0.88rem;
+			line-height: 1.45;
+		}
+
+		.hint {
+			font-size: 0.82rem;
+			color: var(--text-muted);
+			margin: 0.35rem 0 0;
+			line-height: 1.45;
+		}
+
+		.actions {
+			margin-top: 1.25rem;
+			display: flex;
+			gap: 0.75rem;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.4rem;
+			padding: 0.65rem 1.35rem;
+			font-size: 0.95rem;
+			font-weight: 600;
+			font-family: inherit;
+			border: none;
+			border-radius: var(--radius-sm);
+			cursor: pointer;
+			transition: transform 0.12s, background 0.15s, opacity 0.15s;
+		}
+		.btn:active:not(:disabled) { transform: scale(0.98); }
+		.btn:disabled {
+			opacity: 0.45;
+			cursor: not-allowed;
+		}
+		.btn-primary {
+			background: linear-gradient(135deg, var(--accent) 0%, #4f46e5 100%);
+			color: #fff;
+			box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+		}
+		.btn-primary:hover:not(:disabled) {
+			background: linear-gradient(135deg, var(--accent-hover) 0%, #6366f1 100%);
+		}
+
+		.rating-box {
+			margin: 0 0 1rem;
+			padding: 1.1rem 1.25rem;
+			border-radius: var(--radius-sm);
+			font-size: 1.25rem;
+			font-weight: 700;
+			text-align: center;
+			border: 2px solid transparent;
+		}
+		.rating-box .detail {
+			font-size: 0.82rem;
+			font-weight: 500;
+			margin-top: 0.45rem;
+			opacity: 0.92;
+		}
+		.rating-box.fast { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+		.rating-box.ok { background: rgba(99, 102, 241, 0.2); border-color: rgba(129, 140, 248, 0.45); color: #c7d2fe; }
+		.rating-box.warn { background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+		.rating-box.slow { background: rgba(248, 113, 113, 0.18); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+		.rating-box.bad { background: rgba(100, 116, 139, 0.25); border-color: rgba(148, 163, 184, 0.35); color: #cbd5e1; }
+		@media (prefers-color-scheme: light) {
+			.rating-box.fast { color: #166534; background: rgba(34, 197, 94, 0.12); }
+			.rating-box.ok { color: #3730a3; background: rgba(99, 102, 241, 0.1); }
+			.rating-box.warn { color: #9a3412; background: rgba(251, 191, 36, 0.12); }
+			.rating-box.slow { color: #991b1b; background: rgba(248, 113, 113, 0.1); }
+			.rating-box.bad { color: #334155; }
+		}
+
+		.json-out {
+			font-family: "JetBrains Mono", ui-monospace, monospace;
+			font-size: 0.78rem;
+			line-height: 1.5;
+			background: var(--bg-input);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			padding: 1rem;
+			overflow: auto;
+			max-height: 320px;
+			margin: 0;
+			color: var(--text-muted);
+		}
+
+		.chart-wrap {
+			margin-top: 1rem;
+			padding: 0.75rem 0;
+		}
+		canvas { max-width: 100%; }
+
+		.hidden { display: none !important; }
+	</style>
+</head>
+<body>
+	<div class="app">
+		<header class="hero">
+			<div class="hero-brand">
+				<img class="brand-logo" src="testpack-logo.png" width="52" height="52" alt="TestPack" />
+				<div class="hero-brand-text">
+					<span class="badge">TestPack · Spring Boot</span>
+					<h1>부하 테스트</h1>
+				</div>
+			</div>
+			<p class="base-path" id="baseLabel"></p>
+		</header>
+
+		<section class="card">
+			<h2 class="section-title">실행 설정</h2>
+			<div class="form-grid">
+				<div>
+					<label class="field" for="mode">모드</label>
+					<select id="mode" aria-describedby="modeHint">
+						<option value="WHITE">화이트박스 — @Service 메서드 직접 호출</option>
+						<option value="BLACK">블랙박스 — HTTP 호출</option>
+					</select>
+					<p class="hint" id="modeHint">화이트박스: @Service 빈의 @LoadTestable 메서드(무인자 또는 invokeArgsJson)만 목록에 표시됩니다.</p>
+				</div>
+				<div>
+					<label class="field" for="scenario">시나리오</label>
+					<select id="scenario" size="8" aria-label="시나리오 목록"></select>
+				</div>
+			</div>
+			<div class="form-grid cols-2" style="margin-top: 1rem;">
+				<div>
+					<label class="field" for="iterations">반복 횟수</label>
+					<input id="iterations" type="number" min="1" value="200" />
+				</div>
+				<div>
+					<label class="field" for="concurrency">동시성</label>
+					<input id="concurrency" type="number" min="1" value="8" />
+				</div>
+				<div style="grid-column: 1 / -1;">
+					<label class="field" for="timeout">요청 타임아웃 (ms)</label>
+					<input id="timeout" type="number" min="1" value="10000" />
+				</div>
+			</div>
+			<div class="actions">
+				<button type="button" class="btn btn-primary" id="runBtn">실행</button>
+			</div>
+		</section>
+
+		<section class="card">
+			<h2 class="section-title">결과</h2>
+			<div id="ratingBlock" class="rating-box hidden" role="status" aria-live="polite">
+				<div id="ratingLabel"></div>
+				<div class="detail" id="ratingDetail"></div>
+			</div>
+			<pre class="json-out" id="out">실행 전입니다.</pre>
+			<div class="chart-wrap">
+				<canvas id="chart" height="140" aria-label="latency chart"></canvas>
+			</div>
+		</section>
+	</div>
+
+	<script>
+	(function () {
+		const path = window.location.pathname || '/';
+		const base = path.endsWith('/') ? path.replace(/\/+$/, '') : path;
+
+		document.getElementById('baseLabel').textContent = 'Base path: ' + base;
+
+		const scenarioEl = document.getElementById('scenario');
+		const modeEl = document.getElementById('mode');
+		const iterationsEl = document.getElementById('iterations');
+		const concurrencyEl = document.getElementById('concurrency');
+		const timeoutEl = document.getElementById('timeout');
+		const outEl = document.getElementById('out');
+		const runBtn = document.getElementById('runBtn');
+		const ratingBlock = document.getElementById('ratingBlock');
+		const ratingLabel = document.getElementById('ratingLabel');
+		const ratingDetail = document.getElementById('ratingDetail');
+		let chart;
+
+		function shortClass(fqcn) {
+			if (!fqcn) return '';
+			const i = fqcn.lastIndexOf('.');
+			return i < 0 ? fqcn : fqcn.slice(i + 1);
+		}
+
+		function scenarioOptionLabel(s, forWhite) {
+			const cls = shortClass(s.declaringClass);
+			const head = forWhite ? (cls + '#' + s.methodName) : (s.name || s.id);
+			const tail = forWhite ? (' — ' + (s.name || s.id)) : (' — ' + cls + '#' + s.methodName);
+			return head + tail + (s.required ? ' [필수]' : '');
+		}
+
+		/** 화이트/블랙 공통: 지연·오류율 기반 체감 등급 */
+		function loadResultRating(json, mode) {
+			const total = Number(json.totalRequests) || 0;
+			const success = Number(json.successCount) || 0;
+			const err = Number(json.errorRate) || 0;
+			const p95 = json.latency ? Number(json.latency.p95Millis) : 0;
+			const isWhite = mode === 'WHITE';
+
+			if (total <= 0) {
+				return { label: '측정 없음', cls: 'ok', detail: '요청이 실행되지 않았습니다.' };
+			}
+			if (success === 0) {
+				return {
+					label: '서비스 불가에요!',
+					cls: 'bad',
+					detail: isWhite
+						? '성공한 호출이 없습니다. 메서드 예외·인자(invokeArgsJson)를 확인하세요.'
+						: '성공한 요청이 없습니다. HTTP·네트워크·타임아웃 등을 확인하세요.'
+				};
+			}
+			if (err >= 50) {
+				return { label: '서비스 불가에요!', cls: 'bad', detail: '오류율 ' + err.toFixed(1) + '% — 장애 수준입니다.' };
+			}
+			if (err >= 12 || p95 >= 2500) {
+				return { label: '느려요!', cls: 'slow', detail: 'p95 ' + p95 + 'ms · 오류율 ' + err.toFixed(1) + '%' + (isWhite ? ' · (직접 호출 기준)' : '') };
+			}
+			if (err >= 3 || p95 >= 800) {
+				return { label: '아슬아슬해요!', cls: 'warn', detail: 'p95 ' + p95 + 'ms · 오류율 ' + err.toFixed(1) + '%' };
+			}
+			if (p95 >= 120 || err >= 0.5) {
+				return { label: '적당해요!', cls: 'ok', detail: 'p95 ' + p95 + 'ms · 오류율 ' + err.toFixed(1) + '%' };
+			}
+			return {
+				label: '빨라요!',
+				cls: 'fast',
+				detail: 'p95 ' + p95 + 'ms · 오류율 ' + err.toFixed(1) + '%' + (isWhite ? ' · JVM 메서드 직접 호출' : ' · HTTP 왕복')
+			};
+		}
+
+		function showRating(json, mode) {
+			const r = loadResultRating(json, mode);
+			ratingLabel.textContent = r.label;
+			ratingDetail.textContent = r.detail;
+			ratingBlock.className = 'rating-box ' + r.cls;
+			ratingBlock.classList.remove('hidden');
+		}
+
+		async function refreshScenarios() {
+			const mode = modeEl.value;
+			const forMode = mode === 'WHITE' ? 'WHITE' : 'BLACK';
+			const res = await fetch(base + '/api/scenarios?forMode=' + encodeURIComponent(forMode), {
+				credentials: 'same-origin'
+			});
+			if (!res.ok) throw new Error('시나리오 목록 실패: ' + res.status);
+			const list = await res.json();
+			scenarioEl.innerHTML = '';
+			const white = mode === 'WHITE';
+			for (const s of list) {
+				const opt = document.createElement('option');
+				opt.value = s.id;
+				opt.textContent = scenarioOptionLabel(s, white);
+				scenarioEl.appendChild(opt);
+			}
+			runBtn.disabled = list.length === 0;
+			if (list.length === 0) {
+				outEl.textContent = white
+					? '@Service 빈에 @LoadTestable 이 붙은 메서드가 없습니다. (무인자 또는 invokeArgsJson 이 있는 경우만 등록됩니다.)'
+					: '@LoadTestable 에 path 또는 absoluteUrl 이 있는 시나리오가 없습니다. (HTTP 부하에 URL이 필요합니다)';
+			} else if (outEl.textContent.indexOf('실행 전') >= 0 || outEl.textContent.indexOf('시나리오') >= 0) {
+				outEl.textContent = '시나리오 ' + list.length + '개 · 실행 전입니다.';
+			}
+		}
+
+		function renderChart(latency) {
+			const ctx = document.getElementById('chart');
+			const grid = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: light)').matches;
+			const tick = grid ? '#64748b' : '#94a3b8';
+			const data = {
+				labels: ['min', 'p50', 'p95', 'p99', 'max'],
+				datasets: [{
+					label: '지연 (ms)',
+					data: [latency.minMillis, latency.p50Millis, latency.p95Millis, latency.p99Millis, latency.maxMillis],
+					backgroundColor: 'rgba(99, 102, 241, 0.55)',
+					borderColor: 'rgba(99, 102, 241, 0.9)',
+					borderWidth: 1,
+					borderRadius: 6
+				}]
+			};
+			if (chart) chart.destroy();
+			chart = new Chart(ctx, {
+				type: 'bar',
+				data,
+				options: {
+					responsive: true,
+					plugins: {
+						legend: { labels: { color: tick } }
+					},
+					scales: {
+						x: { ticks: { color: tick }, grid: { color: 'rgba(148,163,184,0.12)' } },
+						y: { ticks: { color: tick }, grid: { color: 'rgba(148,163,184,0.12)' } }
+					}
+				}
+			});
+		}
+
+		modeEl.addEventListener('change', () => {
+			refreshScenarios().catch((e) => { outEl.textContent = String(e); });
+		});
+
+		runBtn.addEventListener('click', async () => {
+			const sid = (scenarioEl.value || '').trim();
+			if (!sid) {
+				outEl.textContent = '시나리오를 선택하세요. 목록이 비어 있으면 모드에 맞는 @LoadTestable 메서드가 없는 것입니다.';
+				return;
+			}
+			outEl.textContent = '실행 중…';
+			ratingBlock.classList.add('hidden');
+			const mode = modeEl.value;
+			const body = {
+				scenarioId: sid,
+				mode: mode,
+				iterations: Number(iterationsEl.value),
+				concurrency: Number(concurrencyEl.value),
+				timeoutMillis: Number(timeoutEl.value)
+			};
+			try {
+				const res = await fetch(base + '/api/run', {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(body)
+				});
+				const text = await res.text();
+				if (!res.ok) {
+					outEl.textContent = '오류 (' + res.status + '): ' + text;
+					return;
+				}
+				const json = JSON.parse(text);
+				outEl.textContent = JSON.stringify(json, null, 2);
+				showRating(json, mode);
+				if (json.latency) renderChart(json.latency);
+			} catch (e) {
+				outEl.textContent = String(e);
+			}
+		});
+
+		refreshScenarios().catch((e) => { outEl.textContent = String(e); });
+	})();
+	</script>
+</body>
+</html>
